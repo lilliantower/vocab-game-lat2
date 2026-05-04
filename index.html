@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vocab Battle Game</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #fef3c7);
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+#gameBox {
+    background: white;
+    width: 60%;
+    margin: 20px auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.choice {
+    display: block;
+    margin: 10px auto;
+    width: 70%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #e5e7eb;
+    transition: 0.2s;
+    font-size: 16px;
+}
+
+.choice:hover {
+    background: #d1d5db;
+}
+
+#score {
+    font-size: 20px;
+    margin-top: 10px;
+}
+
+#feedback {
+    font-size: 18px;
+    margin-top: 10px;
+    height: 25px;
+}
+
+#nextBtn {
+    display: none;
+    margin-top: 15px;
+    padding: 10px 15px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#nextBtn:hover {
+    background: #2563eb;
+}
+
+/* MODAL */
+#modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+#modalContent {
+    background: white;
+    width: 50%;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📚 Vocab Battle Game</h1>
+<h3>Made by: YOUR NAME</h3>
+
+<div id="gameBox">
+    <h2 id="question">Loading...</h2>
+
+    <button class="choice" onclick="checkAnswer(0)"></button>
+    <button class="choice" onclick="checkAnswer(1)"></button>
+    <button class="choice" onclick="checkAnswer(2)"></button>
+
+    <p id="feedback"></p>
+    <p id="score">Score: 0</p>
+
+    <button id="nextBtn" onclick="nextQuestion()">Next Question ➜</button>
+</div>
+
+<button onclick="openModal()">Read How I Built This</button>
+
+<!-- MODAL -->
+<div id="modal">
+    <div id="modalContent">
+        <h2>How I Built This</h2>
+        <p>I built this game using HTML, CSS, and JavaScript. I used arrays to store vocabulary words, functions to load questions, and variables to track score and game progress. I also added interactivity using event listeners and a modal for reflection.</p>
+        <button onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+const vocab = [
+    {term:"Algorithm", def:"A step-by-step set of instructions"},
+    {term:"Value", def:"A piece of data stored in a program"},
+    {term:"Data Type", def:"Category of data like number or string"},
+    {term:"Number", def:"A numeric data type used for math"},
+    {term:"String", def:"A sequence of characters"},
+    {term:"Boolean", def:"True or false value"},
+    {term:"Variable", def:"A container that stores data"},
+    {term:"List", def:"An ordered collection of values"},
+    {term:"Element", def:"A single item in a list"},
+    {term:"Index", def:"Position of an item in a list"},
+    {term:"Expression", def:"Combination of values and operators"},
+    {term:"Arithmetic Operators", def:"Math symbols like + - * /"},
+    {term:"Comparison Operators", def:"Symbols that compare values"},
+    {term:"Assignment Operator", def:"The = symbol used to store values"}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+    answered = false;
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("nextBtn").style.display = "none";
+
+    if (current >= vocab.length) {
+        document.getElementById("gameBox").innerHTML = `
+            <h2>🎉 Game Complete!</h2>
+            <p>Your Score: ${score} / ${vocab.length}</p>
+        `;
+        return;
+    }
+
+    let correct = vocab[current];
+    document.getElementById("question").innerText = correct.term;
+
+    let options = [correct.def];
+
+    while (options.length < 3) {
+        let rand = vocab[Math.floor(Math.random() * vocab.length)].def;
+        if (!options.includes(rand)) options.push(rand);
+    }
+
+    options = shuffle(options);
+
+    let buttons = document.querySelectorAll(".choice");
+
+    buttons.forEach((btn, i) => {
+        btn.innerText = options[i];
+        btn.disabled = false;
+        btn.style.background = "#e5e7eb";
+    });
+
+    window.correctAnswer = correct.def;
+}
+
+function checkAnswer(i) {
+    if (answered) return;
+    answered = true;
+
+    let buttons = document.querySelectorAll(".choice");
+    let selected = buttons[i].innerText;
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (selected === window.correctAnswer) {
+        score++;
+        document.getElementById("feedback").innerText = "✅ Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "❌ Wrong!";
+    }
+
+    document.getElementById("score").innerText = "Score: " + score;
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+    current++;
+    loadQuestion();
+}
+
+// MODAL
+function openModal() {
+    document.getElementById("modal").style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
